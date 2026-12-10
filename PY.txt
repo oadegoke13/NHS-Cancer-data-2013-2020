@@ -1,0 +1,20 @@
+
+import pandas as pd
+import statsmodels.formula.api as smf
+
+df = pd.read_csv("assignment2_analysis_subset.csv")
+
+df["year_centered"] = df["year"] - 2013
+
+formula = (
+    'survival ~ C(stage, Treatment(reference="Stage 1"))'
+    ' + year_centered'
+)
+
+model = smf.wls(
+    formula=formula,
+    data=df,
+    weights=df["incidence"]
+).fit(cov_type="HC3")
+
+print(model.summary())
